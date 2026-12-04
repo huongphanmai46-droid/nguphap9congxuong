@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ngữ pháp CX2 · Bài 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: lớp học xưởng, rõ ràng, vui, chữ to dễ đọc khi chia sẻ màn hình
+   IDEA: bảng tiến độ treo ở chuyền sản xuất — học viên "báo cáo tiến độ" ôn tập của chính mình
+   PICTURE: bảng 7 ô tiến độ (mỗi trò chơi một ô) + câu báo cáo tiếng Trung tự cập nhật
+   COLOUR and TYPE: cam an toàn lao động, xanh công nhân, vàng nhãn cảnh báo; Be Vietnam Pro + Noto Sans SC
+   LAYOUT: dải cam đầu trang chứa bảng tiến độ, thanh tab, khu chơi một cột rộng */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1d232b,#eef0f3);--mut:light-dark(#5b6573,#a5adb8);
+--panel:light-dark(#f5f6f8,#1b1f25);--line:light-dark(#e1e5ea,#2c323b);
+--brand:light-dark(#e8590c,#c94c0a);--deep:light-dark(#1f3a93,#9db1ff);--tag:#ffd23f;
+--ok:light-dark(#1f9d55,#3ccf7d);--okbg:light-dark(#e3f6ea,#123322);--bad:light-dark(#d64545,#ff7b7b);--badbg:light-dark(#fbe9e9,#3a1717)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.nopy .py{display:none!important}
+.py{color:var(--mut);font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.top{background:var(--brand);color:#fff;padding:clamp(20px,3vw,36px) max(5vw,16px) 24px}
+.top h1{margin:0 0 4px;font-size:clamp(26px,4vw,40px);line-height:1.1;text-wrap:balance}
+.top p{margin:0;opacity:.92}
+.board{margin-top:18px;background:rgba(0,0,0,.18);border-radius:14px;padding:14px}
+.slots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.slot{height:54px;border-radius:8px;background:rgba(255,255,255,.18);display:flex;align-items:flex-end;padding:4px 6px;font-size:12px;line-height:1.2;position:relative;overflow:hidden}
+.slot.on{background:var(--tag);color:#1d232b;font-weight:600}
+.report{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-top:10px}
+.report .zh{font-size:22px;font-weight:700}
+.report .py{color:#fff;opacity:.85}
+.stamp{background:#fff;color:var(--brand);border-radius:6px;padding:1px 8px;font-weight:800;font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;padding:8px max(5vw,16px);align-items:center}
+.tab{border:0;background:none;padding:10px 14px;border-radius:999px;font-weight:600;min-height:44px}
+.tab.on{background:var(--deep);color:var(--bg)}
+.tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 12px;min-height:40px;font-size:14px}
+.chip.on{border-color:var(--deep);color:var(--deep);font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+h2{font-size:26px;margin:8px 0 14px}
+h3{font-size:19px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.gcard{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px;min-height:120px;display:flex;flex-direction:column;gap:6px}
+.gcard b{font-size:17px}.gcard small{color:var(--mut)}
+.gcard .best{margin-top:auto;font-size:13px;color:var(--ok);font-weight:600}
+.gcard:hover{border-color:var(--brand)}
+.teams{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;padding:10px 12px;border-radius:12px;background:var(--panel)}
+.score{font-weight:800;padding:6px 12px;border-radius:10px;border:2px solid transparent}
+.score.cur{border-color:var(--brand)}
+.ghead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px}
+.ghead span{color:var(--mut);margin-left:auto}
+.back{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;min-height:44px}
+.turn{display:inline-block;margin-bottom:10px;padding:4px 12px;border-radius:999px;font-weight:700;background:var(--tag);color:#1d232b}
+.qbox{background:var(--panel);border-radius:16px;padding:22px;text-align:center;margin-bottom:14px}
+.qbox .big{font-size:clamp(40px,8vw,64px);font-weight:700;line-height:1.2}
+.qbox .sent{font-size:clamp(22px,4vw,30px);line-height:1.5}
+.blank{display:inline-block;min-width:2.6em;border-bottom:3px solid var(--brand);margin:0 4px}
+.qbox .hint{color:var(--mut);margin-top:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:56px;display:flex;flex-direction:column;gap:2px}
+.opt .zh{font-size:20px}
+.opt:hover:not(:disabled){border-color:var(--deep)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.fb{min-height:30px;margin-top:14px}
+.fbline{padding:12px 14px;border-radius:12px;background:var(--panel);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.next{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:700;min-height:48px;margin-top:12px}
+.spk{border:0;background:var(--deep);color:var(--bg);border-radius:999px;width:36px;height:36px;display:inline-grid;place-items:center;flex:none;vertical-align:middle}
+.spk.lg{width:72px;height:72px}
+.spk svg{width:55%;height:55%}
+.progress{height:26px;border-radius:8px;background:var(--line);overflow:hidden;margin:6px auto 12px;max-width:420px}
+.progress i{display:block;height:100%;background:var(--brand)}
+.arrow{font-size:48px;line-height:1;display:block;margin-bottom:6px;color:var(--brand)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{border:2px solid var(--line);background:var(--bg);border-radius:12px;min-height:72px;padding:8px;font-size:16px}
+.tile.zh{font-size:24px}
+.tile.sel{border-color:var(--deep);background:var(--panel)}
+.tile.done{visibility:hidden}
+.tile.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.tile.shake{animation:none}}
+.ans,.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;padding:10px;border-radius:12px;justify-content:center}
+.ans{border:2px dashed var(--line);margin-bottom:10px}
+.tok{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;font-size:22px;min-height:48px}
+.ans .tok{border-color:var(--deep)}
+.result{text-align:center;padding:24px;background:var(--panel);border-radius:16px}
+.result .big{font-size:48px;font-weight:800;color:var(--brand)}
+.vgroup{margin-bottom:8px}
+.vcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.vcard{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);display:flex;flex-direction:column;gap:2px;text-align:left}
+.vcard .zh{font-size:30px;font-weight:700;line-height:1.2}
+.vcard .vi{font-weight:600}
+.vcard .note{font-size:13px;color:var(--mut)}
+.vcard .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.hidevi .vcard:not(.show) .vi,.hidevi .vcard:not(.show) .note{filter:blur(6px);user-select:none}
+.line{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.line .zh{font-size:20px}
+.line .who{font-weight:800;color:var(--brand);width:22px;flex:none;padding-top:4px}
+.line .vi{color:var(--ink)}
+.hidevs .line .vi{display:none}
+.gram{background:var(--panel);border-radius:14px;padding:4px 16px 10px;margin-bottom:12px}
+.gram h3{margin-top:14px}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details .ansbox{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.lead{color:var(--mut);margin-top:-6px}
+.warn{background:var(--badbg);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:none}
+@media(max-width:600px){.bar{position:static}.slot{font-size:0;height:34px}.tools{margin-left:0}.tab{padding:8px 10px}}
+
+html{scroll-padding-top:72px}
+h4{font-size:15px;margin:18px 0 8px;color:var(--deep)}
+.mean{margin:0 0 4px;font-size:17px}
+.gram{padding:6px 18px 16px;margin-bottom:16px;scroll-margin-top:72px}
+.forms{display:grid;gap:8px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.lab{display:inline-block;font-size:12px;font-weight:700;background:var(--tag);color:#1d232b;border-radius:6px;padding:1px 8px;margin-bottom:4px}
+.fm{font-weight:700;font-size:16px}
+.fm .zh,.fm b{color:var(--brand)}
+.exl{display:flex;gap:10px;align-items:flex-start}
+.exl .zh{font-size:19px}
+.exl .vi{font-size:15px}
+.tips{margin:4px 0;padding-left:20px}.tips li{margin:5px 0}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.cbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.teach{background:var(--bg);border-left:4px solid var(--brand);border-radius:8px;padding:10px 12px;margin:14px 0 0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.toc a{color:var(--deep);border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:600;font-size:14px}
+.dirs{display:flex;flex-wrap:wrap;gap:6px}
+.dchip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 10px 3px 3px;font-size:14px}
+.dchip .spk{width:28px;height:28px}
+.dchip .zh{font-size:18px;font-weight:700}
+.big2{font-size:clamp(22px,4vw,30px)}
+.judge{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.judge .opt{align-items:center;min-width:140px;font-weight:700;font-size:18px}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}.gram{padding:4px 12px 12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Luyện ngữ pháp CX2 · Bài 9</h1>
+  <p>Hội họp, báo cáo, phối hợp giữa các tổ – chuyền · 才 · 就 · 先…再…然后… · 除了…以外</p>
+  <div class="board" aria-label="Bảng tiến độ luyện tập">
+    <div class="slots" id="slots"></div>
+    <div class="report"><span class="stamp" id="stamp">未完成</span><span class="zh" id="repzh"></span><span class="py" id="reppy"></span></div>
+  </div>
+</header>
+<nav class="bar">
+  <button class="tab" data-view="ly-thuyet">Lý thuyết</button>
+  <button class="tab" data-view="bai-tap">Bài tập</button>
+  <button class="tab" data-view="noi">Nói theo tình huống</button>
+  <div class="tools">
+    <button class="chip" id="pyBtn">Pinyin</button>
+    <button class="chip" id="rateBtn">Tốc độ đọc: chậm</button>
+  </div>
+</nav>
+<main id="main"></main>
+<script>
+window.CFG={
+key:"cx2b9g",lesson:"Bài 9",
+GRAM:[
+{short:"才 + V",t:"Cấu trúc 1 · 才 + V (mãi mới, mới)",
+ mean:"Hành động xảy ra muộn hơn, chậm hơn hoặc khó khăn hơn so với dự kiến. Người nói thường có ý chê là muộn, chậm.",
+ forms:[
+  ["Thời điểm muộn + 才 + V","S + thời gian + <b>才</b> + V","我们九点开会，他九点半才到。","wǒmen jiǔ diǎn kāihuì, tā jiǔ diǎn bàn cái dào.","★ Chúng tôi 9 giờ họp, anh ấy 9 giờ rưỡi mới tới."],
+  ["Muộn và kèm hậu quả","S + thời gian + <b>才</b> + V，hậu quả","物料下午才送到，进度被耽误了。","wùliào xiàwǔ cái sòngdào, jìndù bèi dānwù le.","★ Vật tư chiều mới giao đến, tiến độ bị chậm."],
+  ["Mất nhiều thời gian","khoảng thời gian dài + <b>才</b> + V","开会两个小时才结束。","kāihuì liǎng gè xiǎoshí cái jiéshù.","Họp hai tiếng mới kết thúc."],
+  ["Làm nhiều lần","V + 了 + số + 次 + <b>才</b> + V","说了三次他才明白。","shuō le sān cì tā cái míngbai.","Nói ba lần anh ấy mới hiểu."],
+  ["Hỏi, trách nhẹ","怎么 + bây giờ + <b>才</b> + V？","你怎么现在才来？","nǐ zěnme xiànzài cái lái?","Sao giờ bạn mới tới?"]],
+ notes:["Vế có 才 thường không có 了 ở cuối. Sai: 他九点半才到了. (了 ở vế khác thì vẫn được: 物料下午才送到，进度被耽误了.)","才 đứng sau chủ ngữ và thời gian, ngay trước động từ. Sai: 才他九点半到.","Thời gian, số lần đứng trước 才: 九点半才到, 三次才明白.","才 nhấn mạnh muộn, chậm; 就 nhấn mạnh sớm, nhanh. Cùng một sự việc, chọn 才 hay 就 là theo cảm nhận của người nói."],
+ cmp:{t:"Phân biệt 才 và 就",items:[["才: muộn, chậm (không có 了)","他九点半才到。","tā jiǔ diǎn bàn cái dào.","Anh ấy 9 giờ rưỡi mới tới."],["就: sớm, nhanh (thường có 了)","他八点半就到了。","tā bā diǎn bàn jiù dào le.","Anh ấy 8 giờ rưỡi đã tới rồi."]]},
+ teach:"Giáo viên đưa giờ hẹn và giờ thực tế (họp 9:00, đến 9:30), học viên nói câu với 才. Sau đó đổi giờ thực tế sớm hơn để học viên chuyển sang 就."},
+{short:"就 + V（了）",t:"Cấu trúc 2 · 就 + V（了） (đã… rồi, là… ngay)",
+ mean:"Hành động xảy ra sớm, nhanh hoặc thuận lợi hơn dự kiến. Việc đã xảy ra thường có 了 ở cuối.",
+ forms:[
+  ["Thời điểm sớm + 就 + V 了","S + thời gian + <b>就</b> + V + 了","我们一点开会，他十二点半就来了。","wǒmen yì diǎn kāihuì, tā shí'èr diǎn bàn jiù lái le.","★ Chúng tôi 1 giờ họp, anh ấy 12 giờ 30 đã đến rồi."],
+  ["Mất ít thời gian","khoảng thời gian ngắn + <b>就</b> + V + 了","开会十分钟就结束了。","kāihuì shí fēnzhōng jiù jiéshù le.","★ Họp 10 phút đã kết thúc rồi."],
+  ["Làm xong nhanh","S + thời gian + <b>就</b> + V + 好了","我们十分钟就对接好了。","wǒmen shí fēnzhōng jiù duìjiē hǎo le.","★ Chúng tôi mười phút là phối hợp xong rồi."],
+  ["A xảy ra là B ngay","A + <b>就</b> + B","物料到了就马上开工。","wùliào dào le jiù mǎshàng kāigōng.","★ Vật tư tới là lập tức chạy chuyền."],
+  ["Sắp, ngay bây giờ","马上 + <b>就</b> + V","我马上就来。","wǒ mǎshàng jiù lái.","Tôi tới ngay."]],
+ notes:["Việc đã xảy ra: 就 + V + 了. Sai: 昨天开会十分钟就结束.","Thời gian, số lượng đứng trước 就: 十分钟就结束了.","就 đứng ngay trước động từ, sau chủ ngữ: 他十二点半就来了.","Nói 1 lần đã hiểu: 说了一次他就明白了; nói 3 lần mới hiểu: 说了三次他才明白."],
+ teach:"Cho học viên khen nhau bằng 就: 你们十分钟就做完了！ Sau đó cho một bạn kể việc bị chậm bằng 才 để so sánh."},
+{short:"先…再…然后…",t:"Cấu trúc 3 · 先 V，再 / 又 V，然后 V (trước… rồi… sau đó…)",
+ mean:"Diễn tả trình tự các bước công việc. Rất hay dùng khi hướng dẫn, phân công hoặc báo cáo đã làm những gì.",
+ forms:[
+  ["Hai bước","<b>先</b> V1，<b>再</b> V2","先开小会，再对接流程。","xiān kāi xiǎohuì, zài duìjiē liúchéng.","Họp nhỏ trước, rồi kết nối quy trình."],
+  ["Ba bước","<b>先</b> V1，<b>再</b> V2，<b>然后</b> V3","先对接流程，再安排人员，然后开始生产。","xiān duìjiē liúchéng, zài ānpái rényuán, ránhòu kāishǐ shēngchǎn.","★ Trước kết nối quy trình, rồi sắp xếp người, sau đó bắt đầu sản xuất."],
+  ["Có chủ ngữ","S + <b>先</b> V1，<b>再</b> V2，<b>然后</b> V3","你先报产量，再更新表格，然后通知主管。","nǐ xiān bào chǎnliàng, zài gēngxīn biǎogé, ránhòu tōngzhī zhǔguǎn.","★ Bạn báo sản lượng trước, rồi cập nhật bảng, sau đó báo cho quản lý."],
+  ["先 + 然后 (+ 再)","<b>先</b> V1，<b>然后</b>（再）V2","我们先分工一下，然后再协调流程。","wǒmen xiān fēngōng yíxià, ránhòu zài xiétiáo liúchéng.","★ Chúng ta phân công trước, rồi điều phối quy trình."],
+  ["Việc đã làm: dùng 又","S + <b>先</b> V1 了，<b>又</b> V2 了","他先开了会，又更新了数据。","tā xiān kāi le huì, yòu gēngxīn le shùjù.","Anh ấy họp trước, rồi cập nhật số liệu (đã làm)."],
+  ["Hỏi trình tự","<b>先</b>做什么？<b>然后</b>呢？","我们先做什么？然后呢？","wǒmen xiān zuò shénme? ránhòu ne?","Chúng ta làm gì trước? Sau đó thì sao?"]],
+ notes:["先, 再 đứng sau chủ ngữ, trước động từ. Sai: 先你报产量. Đúng: 你先报产量.","Thứ tự cố định: 先 → 再 → 然后. 然后 đứng đầu vế sau.","再 dùng cho việc chưa làm (kế hoạch, hướng dẫn); việc đã làm dùng 又. Sai: 明天先开会，又更新数据.","然后 có thể đi cùng 再: 然后再协调流程."],
+ cmp:{t:"Phân biệt 再 và 又",items:[["再: việc chưa làm","明天先开会，再更新数据。","míngtiān xiān kāihuì, zài gēngxīn shùjù.","Mai họp trước, rồi cập nhật số liệu."],["又: việc đã làm","昨天他先开了会，又更新了数据。","zuótiān tā xiān kāi le huì, yòu gēngxīn le shùjù.","Hôm qua anh ấy họp trước, rồi cập nhật số liệu."]]},
+ teach:"Cho học viên hướng dẫn quy trình đầu ca ở xưởng mình bằng 先…再…然后…. Bạn khác nghe và kể lại việc đã làm bằng 先…又…."},
+{short:"除了…以外，还/也…",t:"Cấu trúc 4 · 除了…以外，还 / 也… (ngoài… ra, còn…)",
+ mean:"Với 还 / 也: ngoài A ra còn thêm B (A cũng được tính). Với 都: trừ A ra, còn lại đều… (A bị loại ra).",
+ forms:[
+  ["Cộng thêm với 还","<b>除了</b> A <b>以外</b>，(S) <b>还</b> + V","除了生产以外，还要和QC对接。","chúle shēngchǎn yǐwài, hái yào hé QC duìjiē.","★ Ngoài sản xuất ra còn phải làm việc với QC."],
+  ["Cộng thêm với 也","<b>除了</b> A <b>以外</b>，S + <b>也</b> + V","除了开会以外，我们也要更新数据。","chúle kāihuì yǐwài, wǒmen yě yào gēngxīn shùjù.","★ Ngoài họp ra, chúng tôi còn phải cập nhật số liệu."],
+  ["Loại trừ với 都","<b>除了</b> A <b>以外</b>，S + <b>都</b> + V","除了接料的组以外，其它组都准备好了。","chúle jiē liào de zǔ yǐwài, qítā zǔ dōu zhǔnbèi hǎo le.","★ Ngoài tổ nhận vật tư ra, các tổ khác đều đã chuẩn bị xong."],
+  ["Lược 以外 (khẩu ngữ)","<b>除了</b> A，<b>还</b> + V","除了晨会，还有周会。","chúle chénhuì, hái yǒu zhōuhuì.","Ngoài họp sáng còn có họp tuần."],
+  ["Hỏi","<b>除了</b> A <b>以外</b>，<b>还</b> + V + 什么？","除了开会以外，还要做什么？","chúle kāihuì yǐwài, hái yào zuò shénme?","Ngoài họp ra còn phải làm gì?"]],
+ notes:["还 / 也 / 都 đứng sau chủ ngữ, trước động từ. Sai: 除了开会以外，还我们要更新数据. Đúng: 我们还要更新数据.","还, 也 là cộng thêm; 都 là loại trừ (A không nằm trong nhóm còn lại).","以外 có thể lược trong khẩu ngữ, 除了 thì không lược.","Không nhầm 除了 với 因为. Sai: 因为开会以外，还要更新数据."],
+ cmp:{t:"Phân biệt cộng thêm (还 / 也) và loại trừ (都)",items:[["还 / 也: A cũng được tính","除了开会以外，还要更新数据。","chúle kāihuì yǐwài, hái yào gēngxīn shùjù.","Ngoài họp, còn phải cập nhật số liệu."],["都: A bị loại ra","除了包装组以外，其它组都完成了。","chúle bāozhuāng zǔ yǐwài, qítā zǔ dōu wánchéng le.","Trừ tổ đóng gói, các tổ khác đều xong rồi."]]},
+ teach:"Hỏi từng học viên: 除了生产以外，你们还要做什么？ Học viên trả lời bằng 还 / 也. Sau đó đưa tình huống “trừ một tổ chưa xong” để luyện 都."}],
+
+JUDGE:[
+["我们九点开会，他九点半才到。","wǒmen jiǔ diǎn kāihuì, tā jiǔ diǎn bàn cái dào.",1,"Đúng: đến muộn dùng 才, không có 了."],
+["他九点半才到了。","tā jiǔ diǎn bàn cái dào le.",0,"Câu có 才 thường không có 了. Đúng: 他九点半才到。"],
+["才他九点半到。","cái tā jiǔ diǎn bàn dào.",0,"才 đứng ngay trước động từ. Đúng: 他九点半才到。"],
+["说了三次他才明白。","shuō le sān cì tā cái míngbai.",1,"Đúng: làm nhiều lần mới đạt, dùng 才."],
+["你怎么现在才来？","nǐ zěnme xiànzài cái lái?",1,"Đúng: hỏi trách nhẹ “sao giờ mới tới”."],
+["开会十分钟就结束了。","kāihuì shí fēnzhōng jiù jiéshù le.",1,"Đúng: nhanh dùng 就 + V + 了."],
+["昨天开会十分钟就结束。","zuótiān kāihuì shí fēnzhōng jiù jiéshù.",0,"Việc đã xảy ra cần 了. Đúng: 昨天开会十分钟就结束了。"],
+["物料到了就马上开工。","wùliào dào le jiù mǎshàng kāigōng.",1,"Đúng: A xảy ra là B ngay."],
+["我们十分钟才对接好了。","wǒmen shí fēnzhōng cái duìjiē hǎo le.",0,"才 không đi với 了 ở cuối. Muốn nói nhanh thì dùng 就: 我们十分钟就对接好了。"],
+["先对接流程，再安排人员，然后开始生产。","xiān duìjiē liúchéng, zài ānpái rényuán, ránhòu kāishǐ shēngchǎn.",1,"Đúng thứ tự 先 → 再 → 然后."],
+["先你报产量，再更新表格。","xiān nǐ bào chǎnliàng, zài gēngxīn biǎogé.",0,"先 đứng sau chủ ngữ. Đúng: 你先报产量，再更新表格。"],
+["他先开了会，又更新了数据。","tā xiān kāi le huì, yòu gēngxīn le shùjù.",1,"Đúng: việc đã làm dùng 又."],
+["明天先开会，又更新数据。","míngtiān xiān kāihuì, yòu gēngxīn shùjù.",0,"Việc chưa làm dùng 再. Đúng: 明天先开会，再更新数据。"],
+["我们先分工一下，然后再协调流程。","wǒmen xiān fēngōng yíxià, ránhòu zài xiétiáo liúchéng.",1,"Đúng: 然后 có thể đi cùng 再."],
+["除了生产以外，还要和QC对接。","chúle shēngchǎn yǐwài, hái yào hé QC duìjiē.",1,"Đúng: cộng thêm dùng 还."],
+["除了开会以外，还我们要更新数据。","chúle kāihuì yǐwài, hái wǒmen yào gēngxīn shùjù.",0,"还 đứng sau chủ ngữ. Đúng: 除了开会以外，我们还要更新数据。"],
+["除了包装组以外，其它组都完成了。","chúle bāozhuāng zǔ yǐwài, qítā zǔ dōu wánchéng le.",1,"Đúng: loại trừ dùng 都."],
+["除了晨会，还有周会。","chúle chénhuì, hái yǒu zhōuhuì.",1,"Đúng: khẩu ngữ có thể lược 以外."],
+["因为开会以外，还要更新数据。","yīnwèi kāihuì yǐwài, hái yào gēngxīn shùjù.",0,"以外 đi với 除了. Đúng: 除了开会以外，还要更新数据。"]],
+
+FILL:[
+["我们九点开会，他九点半＿＿到。","才",["就","再","还"],"wǒmen jiǔ diǎn kāihuì, tā jiǔ diǎn bàn cái dào.","Chúng tôi 9 giờ họp, anh ấy 9 giờ rưỡi mới tới.","Đến muộn dùng 才."],
+["我们一点开会，他十二点半＿＿来了。","就",["才","再","也"],"wǒmen yì diǎn kāihuì, tā shí'èr diǎn bàn jiù lái le.","Chúng tôi 1 giờ họp, anh ấy 12 giờ 30 đã đến rồi.","Đến sớm dùng 就 … 了."],
+["开会十分钟＿＿结束了。","就",["才","先","还"],"kāihuì shí fēnzhōng jiù jiéshù le.","Họp 10 phút đã kết thúc rồi."],
+["物料下午＿＿送到，进度被耽误了。","才",["就","先","也"],"wùliào xiàwǔ cái sòngdào, jìndù bèi dānwù le.","Vật tư chiều mới giao đến, tiến độ bị chậm."],
+["物料到了＿＿马上开工。","就",["才","再","还"],"wùliào dào le jiù mǎshàng kāigōng.","Vật tư tới là lập tức chạy chuyền."],
+["说了三次他＿＿明白。","才",["就","先","再"],"shuō le sān cì tā cái míngbai.","Nói ba lần anh ấy mới hiểu."],
+["我马上＿＿来。","就",["才","再","先"],"wǒ mǎshàng jiù lái.","Tôi tới ngay."],
+["＿＿开小会，再对接流程，然后通知各组。","先",["再","然后","才"],"xiān kāi xiǎohuì, zài duìjiē liúchéng, ránhòu tōngzhī gè zǔ.","Họp nhỏ trước, rồi kết nối quy trình, sau đó báo các tổ."],
+["你先报产量，＿＿更新表格，然后通知主管。","再",["才","就","先"],"nǐ xiān bào chǎnliàng, zài gēngxīn biǎogé, ránhòu tōngzhī zhǔguǎn.","Bạn báo sản lượng trước, rồi cập nhật bảng, sau đó báo quản lý."],
+["先更新数据，＿＿开会。","然后",["除了","以外","才"],"xiān gēngxīn shùjù, ránhòu kāihuì.","Cập nhật số liệu trước, sau đó họp."],
+["他先开了会，＿＿更新了数据。","又",["再","才","先"],"tā xiān kāi le huì, yòu gēngxīn le shùjù.","Anh ấy họp trước, rồi cập nhật số liệu (đã làm).","Việc đã làm dùng 又."],
+["＿＿生产以外，还要和QC对接。","除了",["因为","先","然后"],"chúle shēngchǎn yǐwài, hái yào hé QC duìjiē.","Ngoài sản xuất ra còn phải làm việc với QC."],
+["除了开会＿＿，我们也要更新数据。","以外",["然后","以前","才"],"chúle kāihuì yǐwài, wǒmen yě yào gēngxīn shùjù.","Ngoài họp ra, chúng tôi còn phải cập nhật số liệu."],
+["除了开会以外，我们＿＿要更新数据。","也",["都","才","就"],"chúle kāihuì yǐwài, wǒmen yě yào gēngxīn shùjù.","Ngoài họp ra, chúng tôi cũng phải cập nhật số liệu.","Cộng thêm dùng 还 / 也."],
+["除了包装组以外，其它组＿＿完成了。","都",["还","也","才"],"chúle bāozhuāng zǔ yǐwài, qítā zǔ dōu wánchéng le.","Trừ tổ đóng gói, các tổ khác đều xong rồi.","Loại trừ dùng 都."]],
+PY:{"才":"cái","就":"jiù","再":"zài","还":"hái","也":"yě","先":"xiān","然后":"ránhòu","除了":"chúle","以外":"yǐwài","以前":"yǐqián","又":"yòu","都":"dōu","因为":"yīnwèi"},
+
+ORDER:[
+[["我们九点开会，","他","九点半","才","到"],"wǒmen jiǔ diǎn kāihuì, tā jiǔ diǎn bàn cái dào.","Chúng tôi 9 giờ họp, anh ấy 9 giờ rưỡi mới tới."],
+[["开会","十分钟","就","结束了"],"kāihuì shí fēnzhōng jiù jiéshù le.","Họp 10 phút đã kết thúc rồi."],
+[["我们","十分钟","就","对接好了"],"wǒmen shí fēnzhōng jiù duìjiē hǎo le.","Chúng tôi mười phút là phối hợp xong rồi."],
+[["物料","下午三点","才","送到"],"wùliào xiàwǔ sān diǎn cái sòngdào.","Vật tư ba giờ chiều mới giao đến."],
+[["物料","到了","就","马上","开工"],"wùliào dào le jiù mǎshàng kāigōng.","Vật tư tới là lập tức chạy chuyền."],
+[["先","开小会，","再","对接流程，","然后","通知各组"],"xiān kāi xiǎohuì, zài duìjiē liúchéng, ránhòu tōngzhī gè zǔ.","Họp nhỏ trước, rồi kết nối quy trình, sau đó báo các tổ."],
+[["你","先","报产量，","再","更新表格"],"nǐ xiān bào chǎnliàng, zài gēngxīn biǎogé.","Bạn báo sản lượng trước, rồi cập nhật bảng."],
+[["除了","生产","以外，","还要","和QC","对接"],"chúle shēngchǎn yǐwài, hái yào hé QC duìjiē.","Ngoài sản xuất ra còn phải làm việc với QC."],
+[["除了","开会","以外，","我们","也要","更新数据"],"chúle kāihuì yǐwài, wǒmen yě yào gēngxīn shùjù.","Ngoài họp ra, chúng tôi còn phải cập nhật số liệu."],
+[["除了","包装组","以外，","其它组","都","完成了"],"chúle bāozhuāng zǔ yǐwài, qítā zǔ dōu wánchéng le.","Trừ tổ đóng gói, các tổ khác đều xong rồi."]],
+
+CHOICE:[
+{vi:"Họp lúc 9 giờ, anh ấy 9 giờ rưỡi mới đến.",c:["我们九点开会，他九点半才到。","wǒmen jiǔ diǎn kāihuì, tā jiǔ diǎn bàn cái dào."],w:[["我们九点开会，他九点半就到了。","wǒmen jiǔ diǎn kāihuì, tā jiǔ diǎn bàn jiù dào le."],["我们九点开会，他九点半才到了。","wǒmen jiǔ diǎn kāihuì, tā jiǔ diǎn bàn cái dào le."]],why:"Đến muộn dùng 才 và không có 了."},
+{vi:"Họp lúc 1 giờ, anh ấy 12 giờ 30 đã đến rồi.",c:["我们一点开会，他十二点半就来了。","wǒmen yì diǎn kāihuì, tā shí'èr diǎn bàn jiù lái le."],w:[["我们一点开会，他十二点半才来。","wǒmen yì diǎn kāihuì, tā shí'èr diǎn bàn cái lái."],["我们一点开会，他就十二点半来了。","wǒmen yì diǎn kāihuì, tā jiù shí'èr diǎn bàn lái le."]],why:"Đến sớm dùng 就 + V + 了; thời gian đứng trước 就."},
+{vi:"Họp 10 phút đã xong rồi.",c:["开会十分钟就结束了。","kāihuì shí fēnzhōng jiù jiéshù le."],w:[["开会十分钟才结束了。","kāihuì shí fēnzhōng cái jiéshù le."],["开会就十分钟结束了。","kāihuì jiù shí fēnzhōng jiéshù le."]],why:"Nhanh dùng 就; 就 đứng sau khoảng thời gian, trước động từ."},
+{vi:"Chiều vật tư mới giao đến.",c:["物料下午才送到。","wùliào xiàwǔ cái sòngdào."],w:[["物料下午就送到了。","wùliào xiàwǔ jiù sòngdào le."],["物料才下午送到。","wùliào cái xiàwǔ sòngdào."]],why:"Muộn dùng 才, đặt ngay trước động từ."},
+{vi:"Sao giờ bạn mới tới?",c:["你怎么现在才来？","nǐ zěnme xiànzài cái lái?"],w:[["你怎么现在就来了？","nǐ zěnme xiànzài jiù lái le?"],["你怎么才现在来？","nǐ zěnme cái xiànzài lái?"]],why:"Trách đến muộn dùng 才. 现在就来了 nghĩa là sao đến sớm thế."},
+{vi:"Trước họp nhỏ, rồi kết nối quy trình, sau đó báo các tổ.",c:["先开小会，再对接流程，然后通知各组。","xiān kāi xiǎohuì, zài duìjiē liúchéng, ránhòu tōngzhī gè zǔ."],w:[["再开小会，先对接流程，然后通知各组。","zài kāi xiǎohuì, xiān duìjiē liúchéng, ránhòu tōngzhī gè zǔ."],["然后开小会，再对接流程，先通知各组。","ránhòu kāi xiǎohuì, zài duìjiē liúchéng, xiān tōngzhī gè zǔ."]],why:"Thứ tự cố định: 先 → 再 → 然后."},
+{vi:"Bạn báo sản lượng trước, rồi cập nhật bảng.",c:["你先报产量，再更新表格。","nǐ xiān bào chǎnliàng, zài gēngxīn biǎogé."],w:[["先你报产量，再更新表格。","xiān nǐ bào chǎnliàng, zài gēngxīn biǎogé."],["你再报产量，先更新表格。","nǐ zài bào chǎnliàng, xiān gēngxīn biǎogé."]],why:"先 đứng sau chủ ngữ 你."},
+{vi:"Hôm qua anh ấy họp trước, rồi cập nhật số liệu.",c:["昨天他先开了会，又更新了数据。","zuótiān tā xiān kāi le huì, yòu gēngxīn le shùjù."],w:[["昨天他先开了会，再更新了数据。","zuótiān tā xiān kāi le huì, zài gēngxīn le shùjù."],["昨天他又开了会，先更新了数据。","zuótiān tā yòu kāi le huì, xiān gēngxīn le shùjù."]],why:"Việc đã làm dùng 又, không dùng 再."},
+{vi:"Ngoài sản xuất ra còn phải làm việc với QC.",c:["除了生产以外，还要和QC对接。","chúle shēngchǎn yǐwài, hái yào hé QC duìjiē."],w:[["因为生产以外，还要和QC对接。","yīnwèi shēngchǎn yǐwài, hái yào hé QC duìjiē."],["除了生产以外，所以要和QC对接。","chúle shēngchǎn yǐwài, suǒyǐ yào hé QC duìjiē."]],why:"除了…以外 đi với 还 / 也."},
+{vi:"Ngoài họp ra, chúng tôi cũng phải cập nhật số liệu.",c:["除了开会以外，我们也要更新数据。","chúle kāihuì yǐwài, wǒmen yě yào gēngxīn shùjù."],w:[["除了开会以外，也我们要更新数据。","chúle kāihuì yǐwài, yě wǒmen yào gēngxīn shùjù."],["除了开会以外，我们才要更新数据。","chúle kāihuì yǐwài, wǒmen cái yào gēngxīn shùjù."]],why:"也 đứng sau chủ ngữ, trước động từ."},
+{vi:"Trừ tổ đóng gói ra, các tổ khác đều xong rồi.",c:["除了包装组以外，其它组都完成了。","chúle bāozhuāng zǔ yǐwài, qítā zǔ dōu wánchéng le."],w:[["除了包装组以外，都其它组完成了。","chúle bāozhuāng zǔ yǐwài, dōu qítā zǔ wánchéng le."],["包装组以外除了，其它组都完成了。","bāozhuāng zǔ yǐwài chúle, qítā zǔ dōu wánchéng le."]],why:"Loại trừ: 除了 A 以外，S 都 + V."},
+{vi:"Vật tư tới là chạy chuyền ngay.",c:["物料到了就马上开工。","wùliào dào le jiù mǎshàng kāigōng."],w:[["物料到了才马上开工。","wùliào dào le cái mǎshàng kāigōng."],["就物料到了马上开工。","jiù wùliào dào le mǎshàng kāigōng."]],why:"A xảy ra là B ngay: A + 就 + B."}],
+
+SAY:[
+["Báo cáo: họp 9 giờ mà 10 giờ vật tư mới tới.","我们九点开会，物料十点才到。","wǒmen jiǔ diǎn kāihuì, wùliào shí diǎn cái dào."],
+["Hỏi bạn đến muộn: sao giờ mới tới?","你怎么现在才来？","nǐ zěnme xiànzài cái lái?"],
+["Khen tổ: 10 phút đã đối số xong.","你们十分钟就对完了。","nǐmen shí fēnzhōng jiù duì wán le."],
+["Hứa với quản lý: tôi tới ngay.","我马上就来。","wǒ mǎshàng jiù lái."],
+["Hướng dẫn: họp nhỏ trước, rồi phân công, sau đó bắt đầu sản xuất.","先开小会，再分工，然后开始生产。","xiān kāi xiǎohuì, zài fēngōng, ránhòu kāishǐ shēngchǎn."],
+["Bảo đồng nghiệp: cập nhật số liệu trước, rồi báo quản lý.","你先更新数据，再通知主管。","nǐ xiān gēngxīn shùjù, zài tōngzhī zhǔguǎn."],
+["Kể việc sáng nay đã làm: họp sáng, rồi làm việc với QC.","早上我先开了晨会，又和QC对接了。","zǎoshang wǒ xiān kāi le chénhuì, yòu hé QC duìjiē le."],
+["Giới thiệu: ngoài họp tuần còn có họp sáng.","除了周会以外，还有晨会。","chúle zhōuhuì yǐwài, hái yǒu chénhuì."],
+["Ngoài sản xuất, tổ bạn còn phải làm việc với QC.","除了生产以外，我们还要和QC对接。","chúle shēngchǎn yǐwài, wǒmen hái yào hé QC duìjiē."],
+["Báo cáo: trừ tổ đóng gói, các tổ khác đều xong.","除了包装组以外，其它组都完成了。","chúle bāozhuāng zǔ yǐwài, qítā zǔ dōu wánchéng le."]]
+};
+CFG.CJ=[
+["Họp lúc 9:00","Anh ấy đến lúc 9:30","才","他九点半才到。","tā jiǔ diǎn bàn cái dào.","他九点半就到了。","tā jiǔ diǎn bàn jiù dào le."],
+["Họp lúc 9:00","Anh ấy đến lúc 8:40","就","他八点四十才到。","tā bā diǎn sìshí cái dào.","他八点四十就到了。","tā bā diǎn sìshí jiù dào le."],
+["Hẹn giao vật tư buổi sáng","3 giờ chiều mới giao","才","物料下午三点才送到。","wùliào xiàwǔ sān diǎn cái sòngdào.","物料下午三点就送到了。","wùliào xiàwǔ sān diǎn jiù sòngdào le."],
+["Hẹn giao vật tư buổi chiều","8 giờ sáng đã giao","就","物料早上八点才送到。","wùliào zǎoshang bā diǎn cái sòngdào.","物料早上八点就送到了。","wùliào zǎoshang bā diǎn jiù sòngdào le."],
+["Họp dự kiến 1 tiếng","10 phút đã xong","就","开会十分钟才结束。","kāihuì shí fēnzhōng cái jiéshù.","开会十分钟就结束了。","kāihuì shí fēnzhōng jiù jiéshù le."],
+["Họp dự kiến 30 phút","2 tiếng mới xong","才","开会两个小时才结束。","kāihuì liǎng gè xiǎoshí cái jiéshù.","开会两个小时就结束了。","kāihuì liǎng gè xiǎoshí jiù jiéshù le."],
+["Giải thích quy trình mới","Nói 1 lần anh ấy đã hiểu","就","说了一次他才明白。","shuō le yí cì tā cái míngbai.","说了一次他就明白了。","shuō le yí cì tā jiù míngbai le."],
+["Giải thích quy trình mới","Nói 3 lần anh ấy mới hiểu","才","说了三次他才明白。","shuō le sān cì tā cái míngbai.","说了三次他就明白了。","shuō le sān cì tā jiù míngbai le."],
+["Dự kiến cập nhật số liệu mất 1 tiếng","20 phút đã xong","就","二十分钟才更新好。","èrshí fēnzhōng cái gēngxīn hǎo.","二十分钟就更新好了。","èrshí fēnzhōng jiù gēngxīn hǎo le."],
+["Dự kiến đối số 1 tiếng","3 tiếng mới đối xong","才","数据三个小时才对完。","shùjù sān gè xiǎoshí cái duì wán.","数据三个小时就对完了。","shùjù sān gè xiǎoshí jiù duì wán le."],
+["Ca làm bắt đầu 7:30","Tổ trưởng 7:00 đã có mặt","就","组长七点才来。","zǔzhǎng qī diǎn cái lái.","组长七点就来了。","zǔzhǎng qī diǎn jiù lái le."],
+["Quản lý cần báo cáo buổi sáng","Chiều anh ấy mới báo cáo","才","他下午才汇报。","tā xiàwǔ cái huìbào.","他下午就汇报了。","tā xiàwǔ jiù huìbào le."]];
+CFG.games=[
+{id:"judge",type:"judge",name:"Đúng hay sai",desc:"Nhận ra lỗi với 才, 就, 先…再, 除了…以外."},
+{id:"cj",type:"custom",name:"才 hay 就?",desc:"So kế hoạch với thực tế: sớm dùng 就, muộn dùng 才.",make:H=>H.shuf(CFG.CJ).slice(0,10).map(s=>{
+  const cai={html:H.zhpy(s[3],s[4]),ok:s[2]==="才"},jiu={html:H.zhpy(s[5],s[6]),ok:s[2]==="就"};
+  const c=s[2]==="才"?[s[3],s[4]]:[s[5],s[6]];
+  return{prompt:`<div class="hint" style="margin:0 0 6px">Kế hoạch</div><div class="sent">${H.esc(s[0])}</div><div class="hint" style="margin:10px 0 6px">Thực tế</div><div class="sent">${H.esc(s[1])}</div><div class="hint">Sớm hay muộn? Chọn câu đúng</div>`,
+   opts:[cai,jiu],after:`${H.spk(c[0])}${H.zhpy(c[0],c[1])}<span>${s[2]==="才"?"Muộn, chậm hơn dự kiến → 才 + V (không có 了).":"Sớm, nhanh hơn dự kiến → 就 + V + 了."}</span>`,sayAfter:c[0]}})},
+{id:"fill",type:"fill",name:"Điền từ",desc:"才 / 就 / 先 / 再 / 又 / 然后 / 除了 / 以外 / 还 / 也 / 都"},
+{id:"choice",type:"choice",name:"Chọn câu đúng",desc:"Đọc nghĩa tiếng Việt, chọn câu tiếng Trung đúng ngữ pháp."},
+{id:"order",type:"order",name:"Sắp xếp câu",desc:"Xếp cụm từ thành câu đúng."}];
+
+</script>
+<script>
+{
+const C=window.CFG;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let store={};try{store=JSON.parse(localStorage.getItem(C.key)||'{}')||{}}catch(e){}
+store.done=store.done||{};
+const save=()=>{try{localStorage.setItem(C.key,JSON.stringify(store))}catch(e){}};
+const st={py:store.py!==false,team:false,A:0,B:0,turn:'A',slow:store.slow!==false};
+
+const hasTTS='speechSynthesis' in window;let zhVoice=null;
+const pickVoice=()=>{try{const vs=speechSynthesis.getVoices();zhVoice=vs.find(v=>/zh[-_]CN/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}catch(e){}};
+if(hasTTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const mkU=t=>{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=st.slow?0.75:1;return u};
+function say(t){if(!hasTTS)return;try{speechSynthesis.cancel();speechSynthesis.speak(mkU(t))}catch(e){}}
+const ICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const spk=(t,lg)=>`<button class="spk${lg?' lg':''}" data-say="${esc(t)}" aria-label="Nghe">${ICON}</button>`;
+const zhpy=(z,p)=>`<span class="zh">${esc(z)}</span><span class="py">${esc(p)}</span>`;
+const H={esc,shuf,spk,zhpy,say};
+
+/* bảng tiến độ */
+const GAMES=C.games;
+const NUM=[["一","yī"],["二","èr"],["三","sān"],["四","sì"],["五","wǔ"],["六","liù"],["七","qī"],["八","bā"],["九","jiǔ"]];
+function board(){
+  const ok=g=>(store.done[g.id]||0)>=0.7;
+  $('#slots').style.gridTemplateColumns=`repeat(${GAMES.length},minmax(0,1fr))`;
+  $('#slots').innerHTML=GAMES.map(g=>`<div class="slot${ok(g)?' on':''}" title="${esc(g.name)}">${esc(g.name)}</div>`).join('');
+  const n=GAMES.filter(ok).length,ten=Math.max(1,Math.round(n/GAMES.length*10));let z,p,s;
+  if(n===0){z="还没开始。";p="hái méi kāishǐ.";s="未完成"}
+  else if(n===GAMES.length){z="全部完成了！";p="quánbù wánchéng le!";s="完成"}
+  else{const t=Math.min(ten,9);z=`已经完成${NUM[t-1][0]}成了。`;p=`yǐjīng wánchéng ${NUM[t-1][1]} chéng le.`;s="进行中"}
+  $('#stamp').textContent=s;$('#repzh').textContent=z;$('#reppy').textContent=p;
+}
+
+/* khung bài tập */
+const teamBar=()=>`<div class="teams"><button class="chip${st.team?' on':''}" id="teamBtn">Chơi theo 2 đội: ${st.team?'bật':'tắt'}</button>${st.team?`<span class="score${st.turn==='A'?' cur':''}">Đội A: ${st.A}</span><span class="score${st.turn==='B'?' cur':''}">Đội B: ${st.B}</span><button class="chip" id="resetBtn">Đặt lại điểm</button>`:'<small class="lead" style="margin:0">Bật khi chơi trên lớp: hai đội trả lời luân phiên, máy tự cộng điểm.</small>'}</div>`;
+const head=(title,info)=>`<div class="ghead"><button class="back" data-act="home">← Chọn bài khác</button><b>${esc(title)}</b><span>${info}</span></div>${st.team?`<div class="turn">Lượt: Đội ${st.turn}</div>`:''}`;
+function point(ok){if(!st.team)return;if(ok)st[st.turn]++;st.turn=st.turn==='A'?'B':'A'}
+function bindTeam(){const t=$('#teamBtn');if(t)t.onclick=()=>{st.team=!st.team;st.A=st.B=0;st.turn='A';$('.teams').outerHTML=teamBar();bindTeam()};const r=$('#resetBtn');if(r)r.onclick=()=>{st.A=st.B=0;st.turn='A';$('.teams').outerHTML=teamBar();bindTeam()}}
+function finish(id,score,n,again){
+  const r=score/n;store.done[id]=Math.max(store.done[id]||0,r);save();board();
+  const msg=r>=0.9?"Xuất sắc! 太棒了！":r>=0.7?"Đạt rồi! 很好！":"Cố thêm một lượt nhé! 加油！";
+  $('#stage').innerHTML=`${teamBar()}<div class="result"><div class="big">${score}/${n}</div><p><b>${msg}</b></p>${st.team?`<p>Đội A: ${st.A} điểm · Đội B: ${st.B} điểm</p>`:''}<button class="next" data-act="again">Làm lại</button> <button class="back" data-act="home">Chọn bài khác</button></div>`;
+  $('#stage').querySelector('[data-act=again]').onclick=again;bindTeam();
+}
+function runMCQ(g){
+  const judge=g.type==='judge',qs=MAKE[g.type](g);let i=0,score=0;
+  const show=()=>{
+    const q=qs[i],opts=judge?q.opts:shuf(q.opts);let done=false;
+    $('#stage').innerHTML=head(g.name,`Câu ${i+1}/${qs.length} · Đúng ${score}`)+`<div class="qbox">${q.prompt}</div><div class="${judge?'judge':'opts'}">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${o.html}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+    $('#stage').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(done)return;done=true;const o=opts[+b.dataset.k];
+      $('#stage').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(opts[+x.dataset.k].ok)x.classList.add('right')});
+      if(!o.ok)b.classList.add('wrong');else score++;point(o.ok);
+      $('#fb').innerHTML=`<div class="fbline"><b style="color:var(--${o.ok?'ok':'bad'})">${o.ok?'Đúng rồi!':'Chưa đúng.'}</b>${q.after||''}</div><button class="next" id="nx">${i+1<qs.length?'Câu tiếp →':'Xem kết quả'}</button>`;
+      if(q.sayAfter)say(q.sayAfter);
+      $('#nx').onclick=()=>{i++;i<qs.length?show():finish(g.id,score,qs.length,()=>runMCQ(g))};$('#nx').focus();
+    });
+    if(q.auto)say(q.auto);
+  };
+  show();
+}
+const MAKE={
+ judge:()=>shuf(C.JUDGE).slice(0,10).map(j=>({
+  prompt:`<div class="hint" style="margin:0 0 8px">Câu này đúng hay sai?</div><div class="big2 zh">${esc(j[0])}</div><div class="py">${esc(j[1])}</div><div style="margin-top:8px">${spk(j[0])}</div>`,
+  opts:[{html:'Đúng ✓',ok:j[2]===1},{html:'Sai ✗',ok:j[2]===0}],after:`<span>${esc(j[3])}</span>`})),
+ fill:()=>shuf(C.FILL).slice(0,10).map(f=>{const full=f[0].replace('＿＿',f[1]);return{
+  prompt:`<div class="sent zh">${esc(f[0]).replace('＿＿','<span class="blank"></span>')}</div><div class="hint">${esc(f[4])}</div>`,
+  opts:[{html:zhpy(f[1],C.PY[f[1]]||''),ok:true},...f[2].map(o=>({html:zhpy(o,C.PY[o]||'')}))],after:`${spk(full)}${zhpy(full,f[3])}${f[5]?`<span>${esc(f[5])}</span>`:''}`,sayAfter:full}}),
+ choice:()=>shuf(C.CHOICE).slice(0,8).map(c=>({
+  prompt:`<div class="hint" style="margin:0 0 8px">Nói câu này bằng tiếng Trung thế nào?</div><div class="sent">${esc(c.vi)}</div>`,
+  opts:[{html:zhpy(c.c[0],c.c[1]),ok:true},...c.w.map(w=>({html:zhpy(w[0],w[1])}))],
+  after:`${spk(c.c[0])}${zhpy(c.c[0],c.c[1])}<span>${esc(c.why)}</span>`,sayAfter:c.c[0]})),
+ custom:g=>g.make(H)
+};
+function runOrder(g){
+  const qs=shuf(C.ORDER).slice(0,6);let i=0,score=0;
+  const show=()=>{
+    const q=qs[i];let pool=shuf(q[0].map(t=>({t})));
+    while(pool.map(x=>x.t).join('')===q[0].join(''))pool=shuf(pool);
+    let ans=[],done=false;
+    const draw=()=>{
+      $('#stage').innerHTML=head(g.name,`Câu ${i+1}/${qs.length} · Đúng ${score}`)+`<div class="qbox"><div class="sent">${esc(q[2])}</div><div class="hint">Bấm các cụm từ theo đúng thứ tự</div></div><div class="ans">${ans.map((x,j)=>`<button class="tok zh" data-a="${j}">${esc(x.t)}</button>`).join('')}</div><div class="pool">${pool.map((x,j)=>`<button class="tok zh" data-p="${j}">${esc(x.t)}</button>`).join('')}</div><div class="fb" id="fb">${ans.length===q[0].length&&!done?'<button class="next" id="ck">Kiểm tra</button>':''}</div>`;
+      $('#stage').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(done)return;ans.push(pool.splice(+b.dataset.p,1)[0]);draw()});
+      $('#stage').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(done)return;pool.push(ans.splice(+b.dataset.a,1)[0]);draw()});
+      const ck=$('#ck');if(ck)ck.onclick=()=>{
+        done=true;const ok=ans.map(x=>x.t).join('')===q[0].join('');if(ok)score++;point(ok);
+        const full=q[0].join('')+(q[1].trim().endsWith('?')?'？':'。');
+        $('#fb').innerHTML=`<div class="fbline"><b style="color:var(--${ok?'ok':'bad'})">${ok?'Đúng rồi!':'Chưa đúng. Câu đúng là:'}</b>${spk(full)}${zhpy(full,q[1])}</div><button class="next" id="nx">${i+1<qs.length?'Câu tiếp →':'Xem kết quả'}</button>`;
+        say(full);$('#nx').onclick=()=>{i++;i<qs.length?show():finish(g.id,score,qs.length,()=>runOrder(g))};
+      };
+    };
+    draw();
+  };
+  show();
+}
+const start=g=>g.type==='order'?runOrder(g):runMCQ(g);
+
+/* các trang */
+function home(){
+  $('#stage').innerHTML=teamBar()+`<div class="grid">${GAMES.map(g=>{const b=store.done[g.id];return`<button class="gcard" data-g="${g.id}"><b>${esc(g.name)}</b><small>${esc(g.desc)}</small>${b?`<span class="best">${b>=0.7?'Đã đạt':'Đã làm'} · tốt nhất ${Math.round(b*100)}%</span>`:''}</button>`}).join('')}</div>`;
+  $('#stage').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{start(GAMES.find(g=>g.id===b.dataset.g));window.scrollTo({top:$('main').offsetTop-60,behavior:'smooth'})});
+  bindTeam();
+}
+const ex=e=>`<div class="exl">${spk(e[0])}<div><div class="zh">${esc(e[0])}</div><div class="py">${esc(e[1])}</div><div class="vi">${esc(e[2])}</div></div></div>`;
+const thy=(g,k)=>`<section class="gram" id="ct${k+1}"><h3>${esc(g.t)}</h3><p class="mean">${esc(g.mean)}</p>
+<h4>Công thức và ví dụ</h4><div class="forms">${g.forms.map(f=>`<div class="form"><div class="fl"><span class="lab">${esc(f[0])}</span><div class="fm">${f[1]}</div></div>${ex(f.slice(2))}</div>`).join('')}</div>
+${g.dirs?`<h4>Phương hướng hay dùng</h4><div class="dirs">${g.dirs.map(d=>`<span class="dchip">${spk(d[0])}<span class="zh">${esc(d[0])}</span><span class="py">${esc(d[1])}</span><span>${esc(d[2])}</span></span>`).join('')}</div>`:''}
+<h4>Lưu ý và lỗi hay gặp</h4><ul class="tips">${g.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>
+${g.cmp?`<h4>${esc(g.cmp.t)}</h4><div class="cmp">${g.cmp.items.map(c=>`<div class="cbox"><span class="lab">${esc(c[0])}</span>${ex(c.slice(1))}</div>`).join('')}</div>`:''}
+${g.teach?`<p class="teach"><b>Vận dụng:</b> ${esc(g.teach)}</p>`:''}</section>`;
+const VIEWS={
+ "ly-thuyet":()=>`<h2>Lý thuyết ngữ pháp ${esc(C.lesson)}</h2><p class="lead">Ví dụ đánh dấu ★ lấy từ slide, các ví dụ khác dùng từ vựng trong bài. Bấm loa để nghe.</p><div class="toc">${C.GRAM.map((g,k)=>`<a href="#ly-thuyet" data-jump="ct${k+1}">${esc(g.short)}</a>`).join('')}</div>${C.GRAM.map(thy).join('')}<button class="next" data-goto="bai-tap">Làm bài tập →</button>`,
+ "bai-tap":()=>`<h2>Bài tập ngữ pháp</h2><p class="lead">Mỗi bài đạt từ 70% trở lên sẽ tô vàng một ô trên bảng tiến độ.</p><div class="warn" id="ttsWarn">Trình duyệt này chưa có giọng đọc tiếng Trung. Hãy mở trang bằng Chrome hoặc Edge để nghe được.</div><div id="stage"></div>`,
+ "noi":()=>`<h2>Nói theo tình huống</h2><p class="lead">Học viên tự nói câu tiếng Trung trước, rồi mới mở gợi ý. Trên lớp: gọi lần lượt từng bạn, mỗi bạn một tình huống.</p>${C.SAY.map((s,k)=>`<details><summary>${k+1}. ${esc(s[0])}</summary><div class="ansbox">Gợi ý: ${spk(s[1])} ${zhpy(s[1],s[2])}</div></details>`).join('')}`};
+function route(){
+  let v=location.hash.slice(1);if(!VIEWS[v])v="ly-thuyet";
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.view===v));
+  $('#main').innerHTML=VIEWS[v]();
+  if(v==="bai-tap"){home();if(!hasTTS||(speechSynthesis.getVoices().length&&!zhVoice))$('#ttsWarn').style.display='block'}
+  const g=$('[data-goto]');if(g)g.onclick=()=>{location.hash=g.dataset.goto};
+  document.querySelectorAll('[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth'})});
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(location.hash.slice(1)===t.dataset.view)route();else location.hash=t.dataset.view});
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){e.stopPropagation();say(s.dataset.say)}const h=e.target.closest('[data-act=home]');if(h)home()},true);
+const pyBtn=$('#pyBtn'),rateBtn=$('#rateBtn');
+const syncTools=()=>{document.body.classList.toggle('nopy',!st.py);pyBtn.textContent='Pinyin: '+(st.py?'bật':'tắt');pyBtn.classList.toggle('on',st.py);rateBtn.textContent='Tốc độ đọc: '+(st.slow?'chậm':'bình thường')};
+pyBtn.onclick=()=>{st.py=!st.py;store.py=st.py;save();syncTools()};
+rateBtn.onclick=()=>{st.slow=!st.slow;store.slow=st.slow;save();syncTools();say('你好')};
+syncTools();board();route();
+}
+
+</script>
+</body>
+</html>
